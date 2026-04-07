@@ -1,0 +1,148 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <climits>
+using namespace std;
+
+typedef pair<int, int> pii;
+
+// Function to print path
+void printPath(vector<int> &parent, int j) {
+    if (parent[j] == -1) {
+        cout << j;
+        return;
+    }
+    printPath(parent, parent[j]);
+    cout << " -> " << j;
+}
+
+// Dijkstra using priority queue
+void dijkstra(int V, vector<vector<pii>> &adj, int src) {
+    priority_queue<pii, vector<pii>, greater<pii>> pq;
+
+    vector<int> dist(V, INT_MAX);
+    vector<int> parent(V, -1);
+
+    pq.push({0, src});
+    dist[src] = 0;
+
+    while (!pq.empty()) {
+        int u = pq.top().second;
+        pq.pop();
+
+        for (auto edge : adj[u]) {
+            int v = edge.first;
+            int weight = edge.second;
+
+            if (dist[u] + weight < dist[v]) {
+                dist[v] = dist[u] + weight;
+                parent[v] = u;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+
+    cout << "\nShortest Routes from Source:\n";
+    for (int i = 0; i < V; i++) {
+        cout << "To Location " << i << " (Distance: " << dist[i] << ") Path: ";
+        printPath(parent, i);
+        cout << endl;
+    }
+}
+
+// Multi-delivery route (simple greedy approach)
+void multiDelivery(int V, vector<vector<pii>> &adj, int start, vector<int> &targets) {
+    int current = start;
+    int totalDistance = 0;
+
+    cout << "\nMulti-Delivery Route:\n";
+    cout << "Start at: " << current;
+
+    for (int target : targets) {
+        priority_queue<pii, vector<pii>, greater<pii>> pq;
+        vector<int> dist(V, INT_MAX);
+
+        pq.push({0, current});
+        dist[current] = 0;
+
+        while (!pq.empty()) {
+            int u = pq.top().second;
+            pq.pop();
+
+            for (auto edge : adj[u]) {
+                int v = edge.first;
+                int weight = edge.second;
+
+                if (dist[u] + weight < dist[v]) {
+                    dist[v] = dist[u] + weight;
+                    pq.push({dist[v], v});
+                }
+            }
+        }
+
+        cout << " -> " << target;
+        totalDistance += dist[target];
+        current = target;
+    }
+
+    cout << "\nTotal Delivery Distance: " << totalDistance << endl;
+}
+
+int main() {
+    int V, E;
+
+    cout << "Enter number of locations: ";
+    cin >> V;
+
+    vector<vector<pii>> adj(V);
+
+    cout << "Enter number of roads: ";
+    cin >> E;
+
+    cout << "Enter edges (source destination distance):\n";
+    for (int i = 0; i < E; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w}); // Undirected graph
+    }
+
+    int choice;
+
+    do {
+        cout << "\n===== ROUTE PLANNER MENU =====\n";
+        cout << "1. Find shortest path from source\n";
+        cout << "2. Multi-delivery route\n";
+        cout << "3. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            int src;
+            cout << "Enter source location: ";
+            cin >> src;
+            dijkstra(V, adj, src);
+        }
+
+        else if (choice == 2) {
+            int start, n;
+            cout << "Enter starting location: ";
+            cin >> start;
+
+            cout << "Enter number of delivery points: ";
+            cin >> n;
+
+            vector<int> targets(n);
+            cout << "Enter delivery locations:\n";
+            for (int i = 0; i < n; i++) {
+                cin >> targets[i];
+            }
+
+            multiDelivery(V, adj, start, targets);
+        }
+
+    } while (choice != 3);
+
+    return 0;
+}
